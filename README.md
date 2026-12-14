@@ -30,6 +30,8 @@ Codex answers the initial request. If Composer predicts a follow-up, the worker 
 
 ## Install
 
+Check [OpenAI's Composer predictions guide](https://help.openai.com/en/articles/20001601-composer-predictions) for eligible plans, supported models, and how to enable predictions in Codex Desktop.
+
 You need Git, Python 3.10+ available as `python`, and a local Codex Desktop chat with Composer predictions enabled. The CLI must be on PATH as `codex` and support `thread/sample` and `codex queue`. Sign in with a ChatGPT account using file-backed credentials. API-key-only and keychain-only logins do not work.
 
 **Windows PowerShell**
