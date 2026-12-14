@@ -11,7 +11,8 @@ Use the bundled script relative to this SKILL.md. Run from the current chat's sh
 - For `$codex-prediction-loop turns=3 timeout=10m <task>`, append `--turns 3 --timeout 600` to the start command. Use the requested values and convert durations to seconds. Pass only numeric limits to the script. Keep the task in chat.
 - For `$codex-prediction-loop status` or `$codex-prediction-loop stop`, run the same script with just `status` or `stop`. Report the result and end. Stop prevents future sends. An already queued message can still run.
 - Pass only the limits the user supplied. On success, immediately relay the script's startup message in chat, including both limits, any "(default)" labels, and both stopping conditions. Omit the PID. For example, with only `timeout=4h`, say "Prediction loop started. Up to 5 predictions (default) or 4 hours, whichever comes first. Stops early if no prediction is available."
-- If a task was supplied, do it normally in this turn. Otherwise, end after the startup message. Never wait for the loop in the invoking turn. It samples only after this turn completes. Do not manually generate or send follow-ups.
+- After reporting startup, immediately handle all other requests in the same turn. End there only if the user requested the loop alone.
+- Never wait for the loop in the invoking turn. It samples only after this turn completes. Do not manually generate or send follow-ups.
 - On launch failure, report the error. Do not retry uncertain deliveries. Check Desktop's queue first.
 
 Desktop runs queued messages with the chat's permissions. Sampling temporarily copies the rollout and file-backed ChatGPT login into a private directory under CODEX_HOME. Normal exit removes it. Requires a local Desktop thread, Python 3.10+, Codex CLI with thread/sample and queue, and Composer eligibility. A missing suggestion ends the loop.
