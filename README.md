@@ -51,10 +51,13 @@ Open a fresh Desktop chat and type `$codex-prediction-loop status`. If the skill
 
 ## How it works
 
-1. The skill reads `CODEX_THREAD_ID` and starts a background worker. The timer starts at launch, including time spent on the first reply.
-2. After the reply finishes, the worker loads a temporary snapshot into a separate read-only Codex app-server. Desktop keeps ownership of the original thread.
-3. The worker requests a fresh sample using your account's Composer configuration. The result can differ from the suggestion visible in Desktop.
-4. It checks the original turn and queue, sends the prediction through `codex queue`, and waits for a matching completed reply before repeating.
+While waiting for a reply, the worker checks turn status **about every 2 seconds**. It requests **one prediction per completed turn** while the loop is active. The polling interval is fixed.
+
+1. **Watch the current chat.** The skill reads `CODEX_THREAD_ID` and starts a background worker. The timer includes the wait for the first reply.
+2. **Take a snapshot.** Once the reply finishes and the queue is empty, the worker copies the local chat history, `auth.json`, and any model cache into a temporary directory under `CODEX_HOME`. A separate Codex app-server opens the copy in a read-only sandbox. Desktop keeps control of the original thread.
+3. **Request a prediction.** The worker calls `thread/sample` on the snapshot using your account's Composer settings. This fresh suggestion can differ from the one displayed in Desktop. The worker then closes the separate server and removes the snapshot. If Composer returns no suggestion, the loop stops without retrying.
+4. **Queue the message.** The worker checks that the original turn is still the latest and the queue is still empty. If either check fails, it stops. Otherwise, it runs `codex queue --thread <thread-id> --message "<prediction>"`. Desktop processes the message in the original chat with that chat's permissions.
+5. **Verify the reply.** The worker polls until Desktop finishes the next turn, then checks that its user message exactly matches the queued prediction. A mismatch stops the loop. If the turn and time limits allow, the worker takes a new snapshot and repeats.
 
 ## Limits and recovery
 
