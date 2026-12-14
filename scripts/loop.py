@@ -44,15 +44,28 @@ def worker(args, marker):
             marker.unlink()
 
 
+def duration(seconds):
+    for scale, unit in ((3600, "hour"), (60, "minute"), (1, "second")):
+        if seconds % scale == 0:
+            count = seconds // scale
+            return f"{count} {unit}{'s' if count != 1 else ''}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["start", "status", "stop", "worker"])
-    parser.add_argument("--turns", dest="max_turns", type=int, default=5)
-    parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--turns", dest="max_turns", type=int)
+    parser.add_argument("--timeout", type=int)
     parser.add_argument("--source")
     parser.add_argument("--token")
     parser.add_argument("--deadline", type=float)
     args = parser.parse_args()
+    turns_label = " (default)" if args.max_turns is None else ""
+    time_label = " (default)" if args.timeout is None else ""
+    if args.max_turns is None:
+        args.max_turns = 5
+    if args.timeout is None:
+        args.timeout = 1800
     tid = os.environ.get("CODEX_THREAD_ID")
     if not tid or str(uuid.UUID(tid)) != tid:
         parser.error("Run in the target local Codex Desktop chat")
@@ -96,7 +109,11 @@ def main():
         except OSError:
             marker.unlink(missing_ok=True)
             raise
-        print(f"Armed for up to {args.max_turns} predictions over {args.timeout}s (PID {proc.pid})")
+        noun = "prediction" if args.max_turns == 1 else "predictions"
+        print(f"Prediction loop started. Up to {args.max_turns} {noun}{turns_label} "
+              f"or {duration(args.timeout)}{time_label}, whichever comes first. "
+              "Stops early if no prediction is available.")
+        print(f"PID {proc.pid}")
 
 
 if __name__ == "__main__":
