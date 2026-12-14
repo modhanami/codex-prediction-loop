@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Prediction Loop"
+  short_description: "Queue native predictions in this Desktop chat"
+  default_prompt: "$codex-prediction-loop turns=3 timeout=10m"
