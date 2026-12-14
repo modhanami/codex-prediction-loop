@@ -1,7 +1,9 @@
 # codex-prediction-loop
 
 > [!CAUTION]
-> **Use at your own risk.** This skill sends AI-generated predictions as real user messages without asking you to review them. Codex can act on a suggestion you never intended, including editing files or running commands with your chat's permissions.
+> **Use at your own risk. This skill relies on internal, undocumented OpenAI APIs.** It uses your ChatGPT login to fetch Composer settings from `/backend-api/wham/predictions/config` and calls the experimental Codex app-server method `thread/sample`. OpenAI may change or remove these interfaces without notice, which could break the loop or change its behavior.
+>
+> This skill sends AI-generated predictions as real user messages without asking you to review them. Codex can act on a suggestion you never intended, including editing files or running commands with your chat's permissions.
 >
 > Start with one turn in a disposable, read-only workspace. Keep approvals enabled and watch the queue. **Stopping the loop does not cancel work already queued or running.**
 >
